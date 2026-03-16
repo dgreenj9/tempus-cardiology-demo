@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  width: 100%;
+  background: #0D1629;
+}
+
+:root {
+  /* ── Backgrounds — medium dark navy ── */
+  --background:    #0D1629;
+  --surface:       #132038;
+  --surface-2:     #182845;
+  --surface-3:     #1E3055;
+
+  /* ── Borders ── */
+  --border:        #2B3F60;
+  --border-subtle: #1E2E48;
+
+  /* ── Text ── */
+  --text-primary:   #DCE8F5;
+  --text-secondary: #6E85A8;
+  --text-muted:     #3E5070;
+
+  /* ── Primary accent — Tempus blue ── */
+  --accent:     #4080FF;
+  --accent-dim: #0C1E45;
+  --accent-mid: #183570;
+
+  /* ── Gold — aortic pathway only ── */
+  --gold:     #C9A227;
+  --gold-dim: #261E05;
+  --gold-mid: #3A2E08;
+
+  /* ── Silver — monitoring / moderate signals ── */
+  --silver:     #8099B8;
+  --silver-dim: #111E30;
+
+  /* ── Pathway colors ── */
+  --tricuspid:     #4080FF;
+  --tricuspid-dim: #0C1E45;
+  --mitral:        #8099B8;
+  --mitral-dim:    #111E30;
+  --aortic:        #C9A227;
+  --aortic-dim:    #261E05;
+
+  /* ── Status colors ── */
+  --success:     #4080FF;
+  --success-dim: #0C1E45;
+  --danger:      #E04545;
+  --danger-dim:  #280808;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--surface-2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.tempus-logo {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #E4EAF4;
+}
