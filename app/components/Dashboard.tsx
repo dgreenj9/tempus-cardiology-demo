@@ -1,7 +1,7 @@
 'use client';
 
-import { patients, researchRiskFactors } from '../data/patients';
-import { AlertTriangle, ArrowRight, TrendingDown, ChevronRight } from 'lucide-react';
+import { patients, researchRiskFactors, opportunityPatients, addressablePopulation } from '../data/patients';
+import { AlertTriangle, ArrowRight, TrendingDown, ChevronRight, Layers } from 'lucide-react';
 import ValveIcon from './ValveIcon';
 
 // ── Urgent patient priority (mirrors Queue logic) ────────────────────────
@@ -254,6 +254,56 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* ── Opportunity Pipeline callout ── */}
+      <div style={{ marginBottom: 32 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <SectionLabel>Opportunity Pipeline — Mild &amp; Moderate Disease</SectionLabel>
+          <NavLink label="View opportunity pipeline →" onClick={() => onNavigate('opportunity')} />
+        </div>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '18px 22px' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 16 }}>
+            <Layers size={16} color="var(--accent)" style={{ marginTop: 2, flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
+                The current pipeline only addresses severe disease. The higher ROI is upstream.
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                {opportunityPatients.length} mild/moderate patients are identified but not in the active referral pipeline. Catching disease at moderate prevents the downstream harm and cost of late-stage intervention — and represents a significantly larger addressable population.
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+            {Object.entries(addressablePopulation).map(([pw, data]) => {
+              const color = PATHWAY_COLOR[pw as keyof typeof PATHWAY_COLOR];
+              const overdueInPathway = opportunityPatients.filter(p => p.pathway === pw && p.nextSurveillanceDue < 0).length;
+              return (
+                <div key={pw} style={{ padding: '12px 14px', background: 'var(--surface-2)', borderRadius: 9, borderLeft: `3px solid ${color}` }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color, marginBottom: 6 }}>
+                    {pw === 'tricuspid' ? 'Tricuspid Regurgitation' : pw === 'mitral' ? 'Mitral Regurgitation' : 'Aortic Stenosis'}
+                  </div>
+                  <div style={{ display: 'flex', gap: 14 }}>
+                    <div>
+                      <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)' }}>{data.opportunityPool}</div>
+                      <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>mild/mod identified</div>
+                    </div>
+                    {overdueInPathway > 0 && (
+                      <div>
+                        <div style={{ fontSize: 20, fontWeight: 800, color: '#E04545' }}>{overdueInPathway}</div>
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>overdue surveillance</div>
+                      </div>
+                    )}
+                    <div>
+                      <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-muted)' }}>~{data.estimatedInPanel}</div>
+                      <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>est. in panel</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 

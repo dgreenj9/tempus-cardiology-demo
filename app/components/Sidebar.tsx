@@ -1,6 +1,6 @@
 'use client';
 
-import { Brain, Inbox, Activity, TrendingUp, LayoutDashboard } from 'lucide-react';
+import { Brain, Inbox, Activity, TrendingUp, LayoutDashboard, Layers } from 'lucide-react';
 import { patients } from '../data/patients';
 
 // Sidebar is always dark — hardcoded, does not inherit light-mode globals
@@ -18,11 +18,14 @@ const dk = {
 
 const pendingCount = patients.filter(p => p.status === 'pending' || p.status === 'review_outstanding').length;
 
+const opportunityCount = 18; // mild/moderate identified patients
+
 const nav = [
-  { id: 'overview', label: 'Overview',     icon: LayoutDashboard, badge: null },
-  { id: 'queue',    label: 'Patient Queue', icon: Inbox,           badge: pendingCount },
-  { id: 'pipeline', label: 'Pipeline',      icon: Activity,        badge: null },
-  { id: 'outcomes', label: 'Outcomes',      icon: TrendingUp,      badge: null },
+  { id: 'overview',     label: 'Overview',            icon: LayoutDashboard, badge: null },
+  { id: 'queue',        label: 'Patient Queue',        icon: Inbox,           badge: pendingCount },
+  { id: 'opportunity',  label: 'Opportunity Pipeline', icon: Layers,          badge: opportunityCount },
+  { id: 'pipeline',     label: 'Pipeline',             icon: Activity,        badge: null },
+  { id: 'outcomes',     label: 'Outcomes',             icon: TrendingUp,      badge: null },
 ];
 
 interface SidebarProps {
