@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { patients, researchRiskFactors, carePathwayCompliance, asProgressionData, trProgressionRisk } from '../data/patients';
 import { TrendingUp, Heart, CheckCircle, Award, BookOpen, AlertTriangle, Activity } from 'lucide-react';
 import Badge from './Badge';
@@ -69,6 +70,8 @@ export default function OutcomeAttribution() {
   const trFemaleWithFollowUp = trFemale.filter(p => p.hasFollowUpEcho).length;
   const trMale = trPatients.filter(p => p.sex === 'M');
   const trMaleWithFollowUp = trMale.filter(p => p.hasFollowUpEcho).length;
+
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
   return (
     <div style={{ padding: '24px 32px', width: '100%' }}>
@@ -209,20 +212,35 @@ export default function OutcomeAttribution() {
           Patient Outcomes
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {completedCases.map((p) => (
-            <Card key={p.id} style={{ borderColor: 'rgba(34,197,94,0.3)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+          {completedCases.map((p) => {
+            const isExpanded = expandedCard === p.id;
+            return (
+            <Card key={p.id} className="card-link" onClick={() => setExpandedCard(isExpanded ? null : p.id)} style={{ borderColor: isExpanded ? 'rgba(64,128,255,0.4)' : 'rgba(64,128,255,0.15)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: isExpanded ? 12 : 0 }}>
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 700 }}>{p.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Age {p.age} · {p.sex === 'F' ? 'Female' : 'Male'} · {p.condition}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Attending: {p.physician}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>Age {p.age} · {p.sex === 'F' ? 'Female' : 'Male'} · {p.condition}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Attending: {p.physician} · {p.interventionType}</div>
                 </div>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <Badge label={p.pathway} variant={pathwayVariant[p.pathway]} />
                   <Badge label="Procedure Complete" variant="success" />
+                  <span style={{ fontSize: 18, color: 'var(--text-muted)', marginLeft: 4 }}>{isExpanded ? '−' : '+'}</span>
                 </div>
               </div>
 
+              {/* Collapsed summary */}
+              {!isExpanded && (
+                <div style={{ display: 'flex', gap: 16, marginTop: 10, fontSize: 12 }}>
+                  <span style={{ color: 'var(--success)', fontWeight: 700 }}>+{(p.outcomeKCCQFollowup ?? 0) - (p.outcomeKCCQ ?? 0)} pts KCCQ</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{p.interventionType}</span>
+                  <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Click to expand →</span>
+                </div>
+              )}
+
+              {/* Expanded detail */}
+              {isExpanded && (
+              <div>
               {/* Care journey timeline */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontSize: 12 }}>
                 {[
@@ -275,8 +293,11 @@ export default function OutcomeAttribution() {
                   </div>
                 </div>
               </div>
+              </div>
+              )}
             </Card>
-          ))}
+            );
+          })}
         </div>
       </div>
 

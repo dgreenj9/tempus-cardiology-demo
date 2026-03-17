@@ -22,9 +22,9 @@ html, body {
   --border-subtle: #1E2E48;
 
   /* ── Text ── */
-  --text-primary:   #DCE8F5;
-  --text-secondary: #6E85A8;
-  --text-muted:     #3E5070;
+  --text-primary:   #EBF2FA;
+  --text-secondary: #8BAAC8;
+  --text-muted:     #5C7A9E;
 
   /* ── Primary accent — Tempus blue ── */
   --accent:     #4080FF;
@@ -65,6 +65,16 @@ body {
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: var(--surface-2); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Clickable card hover — apply className="card-link" to any clickable card wrapper */
+.card-link {
+  transition: border-color 0.12s ease, background 0.12s ease;
+  cursor: pointer;
+}
+.card-link:hover {
+  border-color: rgba(64, 128, 255, 0.45) !important;
+  background: var(--surface-2) !important;
+}
 
 .tempus-logo {
   font-weight: 700;

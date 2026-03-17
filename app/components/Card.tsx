@@ -3,14 +3,16 @@
 interface CardProps {
   children: React.ReactNode;
   style?: React.CSSProperties;
+  className?: string;
   onClick?: () => void;
   highlighted?: boolean;
 }
 
-export default function Card({ children, style, onClick, highlighted }: CardProps) {
+export default function Card({ children, style, className, onClick, highlighted }: CardProps) {
   return (
     <div
       onClick={onClick}
+      className={className}
       style={{
         background: 'var(--surface)',
         border: `1px solid ${highlighted ? 'var(--accent)' : 'var(--border)'}`,

@@ -59,8 +59,15 @@ const totalEstimated = Object.values(addressablePopulation).reduce((s, v) => s +
 
 // ── Main component ───────────────────────────────────────────────────────
 
-export default function OpportunityPipeline() {
+interface OpportunityPipelineProps { onNavigate?: (tab: string) => void; }
+
+export default function OpportunityPipeline({ onNavigate }: OpportunityPipelineProps = {}) {
   const [selected, setSelected] = useState<OpportunityPatient | null>(sorted[0] ?? null);
+  const [pathwayFilter, setPathwayFilter] = useState<string | null>(null);
+
+  const filteredPatients = pathwayFilter
+    ? sorted.filter(p => p.pathway === pathwayFilter)
+    : sorted;
 
   const surv = selected ? surveillanceStatus(selected.nextSurveillanceDue) : null;
 
@@ -103,7 +110,7 @@ export default function OpportunityPipeline() {
 
         {/* Patient list */}
         <div style={{ padding: '8px', flex: 1, overflowY: 'auto' }}>
-          {sorted.map(p => {
+          {filteredPatients.map(p => {
             const sv = surveillanceStatus(p.nextSurveillanceDue);
             const isSelected = selected?.id === p.id;
             const color = PATHWAY_COLOR[p.pathway];
@@ -289,14 +296,16 @@ export default function OpportunityPipeline() {
           const color = PATHWAY_COLOR[pw];
           const identified = data.activeSevere + data.opportunityPool;
           const pct = Math.round((identified / data.estimatedInPanel) * 100);
+          const isActive = pathwayFilter === pw;
           return (
-            <div key={pw} style={{ marginBottom: 18 }}>
+            <div key={pw} className="card-link" onClick={() => setPathwayFilter(isActive ? null : pw)} style={{ marginBottom: 14, padding: '10px 12px', borderRadius: 9, background: isActive ? 'var(--surface-2)' : 'transparent', border: `1px solid ${isActive ? color : 'transparent'}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: color }} />
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: isActive ? color : 'var(--text-primary)', textTransform: 'capitalize' }}>
                     {pw === 'tricuspid' ? 'TR' : pw === 'mitral' ? 'MR' : 'AS'}
                   </span>
+                  {isActive && <span style={{ fontSize: 10, color, fontWeight: 600 }}>filtered</span>}
                 </div>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pct}% identified</span>
               </div>

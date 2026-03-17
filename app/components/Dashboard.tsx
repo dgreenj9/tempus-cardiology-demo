@@ -201,6 +201,8 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             return (
               <div
                 key={pw.id}
+                className="card-link"
+                onClick={() => onNavigate(pw.navTarget)}
                 style={{
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -247,10 +249,9 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
                 </div>
 
                 {/* Nav link */}
-                <NavLink
-                  label={pw.navTarget === 'pipeline' ? 'View in Pipeline →' : 'Review in Queue →'}
-                  onClick={() => onNavigate(pw.navTarget)}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--accent)', fontSize: 11, fontWeight: 600 }}>
+                  {pw.navTarget === 'pipeline' ? 'View in Pipeline' : 'Review in Queue'} <ArrowRight size={11} />
+                </div>
               </div>
             );
           })}
@@ -280,7 +281,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
               const color = PATHWAY_COLOR[pw as keyof typeof PATHWAY_COLOR];
               const overdueInPathway = opportunityPatients.filter(p => p.pathway === pw && p.nextSurveillanceDue < 0).length;
               return (
-                <div key={pw} style={{ padding: '12px 14px', background: 'var(--surface-2)', borderRadius: 9, borderLeft: `3px solid ${color}` }}>
+                <div key={pw} className="card-link" onClick={() => onNavigate('opportunity')} style={{ padding: '12px 14px', background: 'var(--surface-2)', borderRadius: 9, borderLeft: `3px solid ${color}` }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color, marginBottom: 6 }}>
                     {pw === 'tricuspid' ? 'Tricuspid Regurgitation' : pw === 'mitral' ? 'Mitral Regurgitation' : 'Aortic Stenosis'}
                   </div>
@@ -316,16 +317,23 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 0 }}>
             {[
-              { value: referred.length,         label: 'Procedures completed',             sub: 'across 3 pathways' },
-              { value: `+${avgKCCQ} pts`,        label: 'Avg KCCQ improvement',             sub: 'at 6-month follow-up' },
-              { value: `~${totalHFAvert}`,       label: 'HF hospitalizations est. averted', sub: 'TRILUMINATE · COAPT data' },
-              { value: `${queuePatients.length}`,label: 'Patients awaiting review',         sub: 'in active queue' },
+              { value: referred.length,          label: 'Procedures completed',             sub: 'across 3 pathways',       nav: 'outcomes' },
+              { value: `+${avgKCCQ} pts`,         label: 'Avg KCCQ improvement',             sub: 'at 6-month follow-up',    nav: 'outcomes' },
+              { value: `~${totalHFAvert}`,        label: 'HF hospitalizations est. averted', sub: 'TRILUMINATE · COAPT data', nav: 'outcomes' },
+              { value: `${queuePatients.length}`, label: 'Patients awaiting review',         sub: 'in active queue',         nav: 'queue'    },
             ].map((item, i, arr) => (
-              <div key={item.label} style={{
-                paddingLeft: i > 0 ? 24 : 0,
-                paddingRight: i < arr.length - 1 ? 24 : 0,
-                borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
-              }}>
+              <div
+                key={item.label}
+                className="card-link"
+                onClick={() => onNavigate(item.nav)}
+                style={{
+                  paddingLeft: i > 0 ? 24 : 0,
+                  paddingRight: i < arr.length - 1 ? 24 : 0,
+                  paddingTop: 8, paddingBottom: 8,
+                  borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
+                  borderRadius: 8,
+                }}
+              >
                 <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--accent)', lineHeight: 1, marginBottom: 4 }}>
                   {item.value}
                 </div>
@@ -333,6 +341,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
                   {item.label}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{item.sub}</div>
+                <div style={{ fontSize: 10, color: 'var(--accent)', marginTop: 4, fontWeight: 600 }}>View → </div>
               </div>
             ))}
           </div>

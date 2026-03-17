@@ -21,11 +21,11 @@ export default function Home() {
     <div style={{ display: 'flex', background: 'var(--background)' }}>
       <Sidebar active={active} onChange={setActive} />
       <main style={{ flex: 1 }}>
-        {active === 'overview'     && <Dashboard onNavigate={navigate} />}
-        {active === 'queue'        && <Queue initialPatientId={queuePatientId} />}
-        {active === 'opportunity'  && <OpportunityPipeline />}
-        {active === 'pipeline'     && <Pipeline />}
-        {active === 'outcomes'     && <OutcomeAttribution />}
+        {active === 'overview'    && <Dashboard onNavigate={navigate} />}
+        {active === 'queue'       && <Queue initialPatientId={queuePatientId} />}
+        {active === 'opportunity' && <OpportunityPipeline onNavigate={navigate} />}
+        {active === 'pipeline'    && <Pipeline onNavigate={navigate} />}
+        {active === 'outcomes'    && <OutcomeAttribution onNavigate={navigate} />}
       </main>
     </div>
   );

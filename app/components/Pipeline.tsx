@@ -53,7 +53,9 @@ function DayBar({ days }: { days: number }) {
   );
 }
 
-export default function Pipeline() {
+interface PipelineProps { onNavigate?: (tab: string) => void; }
+
+export default function Pipeline({ onNavigate }: PipelineProps = {}) {
   const [manuallySent, setManuallySent] = useState<Record<string, boolean>>({});
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
@@ -182,10 +184,13 @@ export default function Pipeline() {
         {/* ── Right: Declined + Compliance ── */}
         <div>
           {/* Care pathway compliance */}
-          <Card style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-              <Activity size={14} color="var(--accent)" />
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>6-Month Follow-Up Compliance</span>
+          <Card className="card-link" onClick={() => onNavigate?.('outcomes')} style={{ marginBottom: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Activity size={14} color="var(--accent)" />
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>6-Month Follow-Up Compliance</span>
+              </div>
+              <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600 }}>Full outcomes →</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
               <div style={{ padding: '10px', background: 'var(--surface-2)', borderRadius: 7, textAlign: 'center' }}>
