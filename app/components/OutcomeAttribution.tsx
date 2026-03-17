@@ -39,7 +39,9 @@ function RiskProfilePanel({ p }: { p: typeof patients[0] }) {
   );
 }
 
-export default function OutcomeAttribution() {
+interface OutcomeAttributionProps { onNavigate?: (tab: string) => void; }
+
+export default function OutcomeAttribution({ onNavigate }: OutcomeAttributionProps = {}) {
   const completedCases = patients.filter((p) => p.status === 'referred' && p.outcomeProcedureSuccess);
   const allPatients = patients;
   const withFollowUp = allPatients.filter(p => p.hasFollowUpEcho).length;
@@ -72,6 +74,8 @@ export default function OutcomeAttribution() {
   const trMaleWithFollowUp = trMale.filter(p => p.hasFollowUpEcho).length;
 
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+
+  void onNavigate; // reserved for future cross-tab links
 
   return (
     <div style={{ padding: '24px 32px', width: '100%' }}>
