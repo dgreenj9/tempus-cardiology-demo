@@ -14,6 +14,7 @@ import Badge from './Badge';
 import Card from './Card';
 import ValveIcon from './ValveIcon';
 import IdentificationFlow from './IdentificationFlow';
+import GdmtPanel from './GdmtPanel';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -278,12 +279,16 @@ export default function Queue({ initialPatientId }: QueueProps = {}) {
               {selected.rvsp   !== undefined && <RiskChip label="Right Ventricular Systolic Pressure (RVSP)"         value={`${selected.rvsp} mmHg`}                   warn={selected.rvsp > 40} />}
               {selected.nyhaClass !== undefined && <RiskChip label="New York Heart Association (NYHA)"      value={`Class ${['I','II','III','IV'][selected.nyhaClass-1]}`} warn={selected.nyhaClass >= 3} />}
               {selected.frailtyScore !== undefined && <RiskChip label="Frailty Score" value={`${selected.frailtyScore}/5`}             warn={selected.frailtyScore >= 4} />}
-              {selected.gdmt !== undefined && <RiskChip label="Guideline-Directed Medical Therapy (GDMT)"           value={selected.gdmt ? 'On therapy' : 'Not on therapy'} warn={!selected.gdmt} />}
             </div>
 
             {/* Comorbidities */}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
               {selected.comorbidities.map(c => <Badge key={c} label={c} variant="default" />)}
+            </div>
+
+            {/* GDMT Status */}
+            <div style={{ marginBottom: 16 }}>
+              <GdmtPanel patient={selected} />
             </div>
 
             {/* Tricuspid Regurgitation (TR) progression risk ladder */}

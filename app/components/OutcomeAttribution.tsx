@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { patients, researchRiskFactors, carePathwayCompliance, asProgressionData, trProgressionRisk } from '../data/patients';
+import { patients, researchRiskFactors, carePathwayCompliance, asProgressionData, trProgressionRisk, gdmtPlatformStats } from '../data/patients';
 import { TrendingUp, Heart, CheckCircle, Award, BookOpen, AlertTriangle, Activity } from 'lucide-react';
 import Badge from './Badge';
 import Card from './Card';
 import PatientFlowDiagram from './PatientFlowDiagram';
+import { Pill } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 const pathwayVariant: Record<string, 'tricuspid' | 'mitral' | 'aortic'> = {
@@ -14,6 +15,94 @@ const pathwayVariant: Record<string, 'tricuspid' | 'mitral' | 'aortic'> = {
 const pathwayColor: Record<string, string> = {
   tricuspid: 'var(--tricuspid)', mitral: 'var(--mitral)', aortic: 'var(--aortic)',
 };
+
+function GdmtKpiCard() {
+  const g = gdmtPlatformStats;
+  const improvedPts = Math.round((g.currentRate - g.baselineRate) * g.eligiblePatients);
+  const hospitalizationsAvertedPerYear = Math.round(
+    improvedPts * g.baselineHospitalizationsPerYear * g.hospitalizationReductionPct
+  );
+  const costSavings = hospitalizationsAvertedPerYear * g.costPerHospitalization;
+  const optimizationBarWidth = Math.round(g.currentRate * 100);
+  const baselineBarWidth = Math.round(g.baselineRate * 100);
+
+  return (
+    <Card style={{ marginBottom: 24, borderColor: 'rgba(64,128,255,0.2)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+        <Pill size={14} color="var(--accent)" />
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
+          Guideline-Directed Medical Therapy (GDMT) Optimization
+        </span>
+        <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 4 }}>TR &amp; MR pathways · {g.eligiblePatients} eligible patients</span>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12, marginBottom: 16 }}>
+        {/* Current rate */}
+        <div style={{ padding: '12px 14px', background: 'var(--accent-dim)', border: '1px solid rgba(64,128,255,0.2)', borderRadius: 9 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Current Rate</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--accent)', lineHeight: 1 }}>{Math.round(g.currentRate * 100)}%</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>on ≥2 GDMT pillars</div>
+        </div>
+        {/* Baseline */}
+        <div style={{ padding: '12px 14px', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 9 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>At Notification</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-secondary)', lineHeight: 1 }}>{Math.round(g.baselineRate * 100)}%</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>baseline GDMT adherence</div>
+        </div>
+        {/* Hospitalizations averted */}
+        <div style={{ padding: '12px 14px', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 9 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>HF Admissions Averted</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#E04545', lineHeight: 1 }}>~{hospitalizationsAvertedPerYear}</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>per year (26% reduction)</div>
+        </div>
+        {/* Cost savings */}
+        <div style={{ padding: '12px 14px', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 9 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Est. Cost Impact</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>${(costSavings / 1000).toFixed(0)}K</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>saved per year (~$18K/admission)</div>
+        </div>
+      </div>
+
+      {/* Progress bar: baseline → current */}
+      <div style={{ marginBottom: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--text-muted)', marginBottom: 5 }}>
+          <span>GDMT optimization rate</span>
+          <span style={{ color: 'var(--accent)', fontWeight: 700 }}>+{Math.round((g.currentRate - g.baselineRate) * 100)}pp improvement</span>
+        </div>
+        <div style={{ height: 8, background: 'var(--surface-3)', borderRadius: 4, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${baselineBarWidth}%`, background: 'var(--silver)', borderRadius: 4, opacity: 0.5 }} />
+          <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${optimizationBarWidth}%`, background: 'var(--accent)', borderRadius: 4 }} />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, marginTop: 4 }}>
+          <span style={{ color: 'var(--silver)' }}>Baseline 34%</span>
+          <span style={{ color: 'var(--accent)', fontWeight: 700 }}>Current 61%</span>
+        </div>
+      </div>
+
+      {/* Pillar breakdown */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+        {[
+          { label: 'Optimized (4/4)', count: g.optimizedCount, color: 'var(--accent)' },
+          { label: 'Partial (2–3/4)', count: g.partialCount, color: 'var(--silver)' },
+          { label: 'Not initiated', count: g.notInitiatedCount, color: '#E04545' },
+        ].map(item => (
+          <div key={item.label} style={{ flex: 1, padding: '8px 10px', background: 'var(--surface-2)', borderRadius: 7, textAlign: 'center' }}>
+            <div style={{ fontSize: 18, fontWeight: 800, color: item.color }}>{item.count}</div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{item.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Clinical story */}
+      <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.65, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+        <strong style={{ color: 'var(--text-primary)' }}>Why this matters:</strong> Each GDMT pillar added reduces annual HF hospitalization risk by 20–26% and all-cause mortality by up to 40% in this population. Higher GDMT adherence directly reduces avoidable admissions, lowers per-member costs, and improves long-term survival — independent of structural intervention outcomes.
+        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>
+          📄 {g.citation}
+        </div>
+      </div>
+    </Card>
+  );
+}
 
 function RiskProfilePanel({ p }: { p: typeof patients[0] }) {
   const factors = researchRiskFactors[p.pathway] ?? [];
@@ -92,6 +181,9 @@ export default function OutcomeAttribution({ onNavigate }: OutcomeAttributionPro
 
       {/* Patient flow diagram */}
       <PatientFlowDiagram />
+
+      {/* GDMT KPI Card */}
+      <GdmtKpiCard />
 
       {/* Two-column: Aggregate KPIs + 6-Month Follow-Up Compliance */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 24 }}>
