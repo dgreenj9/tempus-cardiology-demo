@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { patients, declineReasonLabels, declineReasonActions, researchRiskFactors, carePathwayCompliance } from '../data/patients';
 import { Zap, AlertCircle, CheckCircle, Send, ArrowRight, Activity } from 'lucide-react';
+import AgentActionModal, { AgentActionConfig, getReengageConfig } from './AgentActionModal';
 import Badge from './Badge';
 import Card from './Card';
 
@@ -57,6 +58,7 @@ interface PipelineProps { onNavigate?: (tab: string) => void; }
 
 export default function Pipeline({ onNavigate }: PipelineProps = {}) {
   const [manuallySent, setManuallySent] = useState<Record<string, boolean>>({});
+  const [agentConfig, setAgentConfig] = useState<AgentActionConfig | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const reengagementPatients = patients
@@ -76,6 +78,8 @@ export default function Pipeline({ onNavigate }: PipelineProps = {}) {
   const complianceRate = Math.round((withFollowUp / allPatients) * 100);
 
   return (
+    <>
+    {agentConfig && <AgentActionModal config={agentConfig} onClose={() => setAgentConfig(null)} />}
     <div style={{ padding: '24px 32px', width: '100%' }}>
       <div style={{ marginBottom: 28 }}>
         <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
@@ -146,10 +150,14 @@ export default function Pipeline({ onNavigate }: PipelineProps = {}) {
                         <CheckCircle size={14} color="var(--success)" />
                       ) : (
                         <button
-                          onClick={() => setManuallySent(prev => ({ ...prev, [p.id]: true }))}
-                          style={{ padding: '4px 10px', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+                          onClick={() => {
+                            const reason = p.declineReason ? declineReasonLabels[p.declineReason] : 'Declined';
+                            setAgentConfig(getReengageConfig(p.name, reason));
+                            setManuallySent(prev => ({ ...prev, [p.id]: true }));
+                          }}
+                          style={{ padding: '4px 10px', background: 'var(--accent)', border: 'none', borderRadius: 6, fontSize: 11, color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}
                         >
-                          <Send size={9} /> Re-engage
+                          <Zap size={9} /> Re-engage
                         </button>
                       )}
                     </div>
@@ -271,5 +279,6 @@ export default function Pipeline({ onNavigate }: PipelineProps = {}) {
         </div>
       </div>
     </div>
+    </>
   );
 }

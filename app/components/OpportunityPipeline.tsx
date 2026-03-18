@@ -6,7 +6,8 @@ import {
   opportunityActionLabels, opportunityActionDescriptions,
   addressablePopulation, trProgressionRisk,
 } from '../data/patients';
-import { Clock, AlertTriangle, BookOpen, ChevronRight, CalendarCheck, Activity } from 'lucide-react';
+import { Clock, AlertTriangle, BookOpen, ChevronRight, CalendarCheck, Activity, Zap } from 'lucide-react';
+import AgentActionModal, { AgentActionConfig, getSurveillanceConfig, getConsultConfig, getGdmtConfig } from './AgentActionModal';
 import ValveIcon from './ValveIcon';
 import Card from './Card';
 import Badge from './Badge';
@@ -64,6 +65,19 @@ interface OpportunityPipelineProps { onNavigate?: (tab: string) => void; }
 export default function OpportunityPipeline({ onNavigate }: OpportunityPipelineProps = {}) {
   const [selected, setSelected] = useState<OpportunityPatient | null>(sorted[0] ?? null);
   const [pathwayFilter, setPathwayFilter] = useState<string | null>(null);
+  const [agentConfig, setAgentConfig] = useState<AgentActionConfig | null>(null);
+
+  function triggerAction(p: OpportunityPatient) {
+    if (p.recommendedAction === 'schedule_surveillance_echo' || p.recommendedAction === 'annual_monitoring') {
+      setAgentConfig(getSurveillanceConfig(p.name, 'Tue Mar 24 @ 10:00 AM'));
+    } else if (p.recommendedAction === 'refer_for_discussion') {
+      setAgentConfig(getConsultConfig(p.name));
+    } else if (p.recommendedAction === 'initiate_gdmt' || p.recommendedAction === 'optimize_gdmt') {
+      setAgentConfig(getGdmtConfig(p.name));
+    } else {
+      setAgentConfig(getSurveillanceConfig(p.name, 'Tue Mar 24 @ 10:00 AM'));
+    }
+  }
 
   const filteredPatients = pathwayFilter
     ? sorted.filter(p => p.pathway === pathwayFilter)
@@ -72,6 +86,8 @@ export default function OpportunityPipeline({ onNavigate }: OpportunityPipelineP
   const surv = selected ? surveillanceStatus(selected.nextSurveillanceDue) : null;
 
   return (
+    <>
+    {agentConfig && <AgentActionModal config={agentConfig} onClose={() => setAgentConfig(null)} />}
     <div style={{ display: 'flex', minHeight: '100vh' }}>
 
       {/* ── Patient list ── */}
@@ -269,8 +285,11 @@ export default function OpportunityPipeline({ onNavigate }: OpportunityPipelineP
               <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 14 }}>
                 {opportunityActionDescriptions[selected.recommendedAction]}
               </div>
-              <button style={{ padding: '9px 18px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 7, fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
-                <CalendarCheck size={13} />
+                      <button
+                onClick={() => triggerAction(selected)}
+                style={{ padding: '9px 18px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 7, fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}
+              >
+                <Zap size={13} />
                 {selected.recommendedAction === 'initiate_gdmt' || selected.recommendedAction === 'optimize_gdmt'
                   ? 'Initiate Care Coordination'
                   : selected.recommendedAction === 'refer_for_discussion'
@@ -337,5 +356,6 @@ export default function OpportunityPipeline({ onNavigate }: OpportunityPipelineP
       </div>
 
     </div>
+    </>
   );
 }
