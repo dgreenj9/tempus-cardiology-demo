@@ -1,6 +1,8 @@
 {
-  "name": "tempus-demo",
-  "version": "0.1.0",
+  "name": "tempus-cardiology-demo",
+  "version": "1.0.0",
+  "description": "Interactive concept demo: AI-powered structural heart care-gap acceleration platform. Synthetic data; not affiliated with Tempus AI.",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "next dev",
